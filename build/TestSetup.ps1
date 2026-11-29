@@ -22,7 +22,7 @@ function Assert-Setup([bool]$Condition, [string]$Name) {
     if (!$Condition) { throw "FAIL $Name" }
     Write-Output "PASS $Name"
 }
-$guard = New-Object Threading.Mutex($false, 'Local\InkFlow.Running')
+$guard = New-Object Threading.Mutex($false, 'Local\InkFlow.SetupTest.Running')
 try {
     Assert-Setup ((Run-Setup 'blocked.log') -ne 0) 'Running-app guard blocks installation'
     Assert-Setup (!(Test-Path -LiteralPath $destination) -and !(Test-Path -LiteralPath $registryPath)) 'Blocked setup creates no installation'

@@ -10,7 +10,7 @@ using InkFlow.Services;
 
 [assembly: AssemblyTitle("InkFlow")]
 [assembly: AssemblyDescription("Private offline desktop annotations")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 namespace InkFlow
 {
     public sealed class App : Application

@@ -73,11 +73,11 @@ namespace InkFlow.Windows
             {
                 if (app.Mode == InputMode.Drawing && IsDockShape(app.Tool)) OpenDockMenu(dockShape); else app.SetTool(lastShape);
             });
-            AttachDockMenu(dockShape, ShapeOptions); dockTools[Tool.Rectangle] = dockShape; dockBody.Children.Add(dockShape);
-            var text = DockButton("Text · click to place text; right-click for font and formatting", Ui.Icon(Tool.Text), () => app.SetTool(Tool.Text));
+            AttachDockMenu(dockShape, ShapeOptions, true); dockTools[Tool.Rectangle] = dockShape; dockBody.Children.Add(dockShape);
+            var text = DockButton("Type on screen · click anywhere and type", Ui.Icon(Tool.Text), () => app.SetTool(Tool.Text));
             AttachDockMenu(text, () => new List<object> { DockCommand("Font and formatting…", "TextStyle"), DockCommand("Select / edit existing text", () => app.SetTool(Tool.Select)) });
             dockTools[Tool.Text] = text; dockBody.Children.Add(text); DockDivider(dockBody);
-            BindHover(text, "Text", "Text", "Click the desktop to place text. Right-click for font options.");
+            BindHover(text, "Type on screen", "Text", "Click anywhere and type. Change colour and size beside your label. Ctrl+Enter applies; Esc cancels. Right-click for font options.");
 
             dockColor = new Ellipse { Width = 21, Height = 21, StrokeThickness = 1.5 };
             dockColor.SetResourceReference(Shape.StrokeProperty, "BorderBrush");
@@ -189,13 +189,18 @@ namespace InkFlow.Windows
         }
         private IEnumerable<object> ShapeOptions()
         {
-            var entries = new List<object>();
+            var entries = new List<object> { MenuPanel(Ui.Text("Clean arrows & shapes", 12, true)) };
             foreach (var tool in new[] { Tool.Line, Tool.Arrow, Tool.Rectangle, Tool.Circle, Tool.Ellipse, Tool.Triangle })
             {
-                var item = DockCommand(ToolHints.ToolName(tool), tool.ToString()); item.IsCheckable = true; item.IsChecked = app.Tool == tool; entries.Add(item);
+                var item = DockCommand(ToolHints.ToolName(tool), tool.ToString());
+                var label = Ui.Row(Ui.Icon(tool), Ui.Text(tool == Tool.Rectangle ? "Box" : ToolHints.ToolName(tool)));
+                item.Header = label; item.IsCheckable = true; item.IsChecked = app.Tool == tool; entries.Add(item);
             }
             var fill = DockCommand("Fill shape", () => { app.Fill = !app.Fill; app.Notify(app.Fill ? "Shape fill enabled" : "Shape outline"); }); fill.IsCheckable = true; fill.IsChecked = app.Fill;
-            entries.Add(new Separator()); entries.Add(fill); entries.Add(DockCommand("Select / move / resize", () => app.SetTool(Tool.Select))); return entries;
+            fill.IsEnabled = app.Tool != Tool.Line && app.Tool != Tool.Arrow;
+            entries.Add(new Separator()); entries.Add(fill); entries.Add(MenuPanel(WidthOptions())); entries.Add(MenuPanel(ColorOptions()));
+            entries.Add(MenuPanel(Ui.Text("Drag to draw · Shift snaps lines and constrains shapes", 11, true)));
+            entries.Add(DockCommand("Select / move / resize", () => app.SetTool(Tool.Select))); return entries;
         }
         private IEnumerable<object> MoreOptions() => new List<object>
         {

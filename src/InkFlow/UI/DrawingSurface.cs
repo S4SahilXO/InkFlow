@@ -79,19 +79,19 @@ namespace InkFlow.UI
         }
         private void Begin(Point point, float pressure, bool doubleClick)
         {
-            if (app.Mode != InputMode.Drawing || app.Busy) return;
+            if (app.Mode != InputMode.Drawing || app.Busy || app.EditingText) return;
             Point desktop = Desktop(point);
             if (InputRegions.Crosses(app.GetUiExclusions(), desktop, desktop)) return;
             if (app.Tool != Tool.Select && !app.CanEditLayer) { app.Notify("Choose a visible, unlocked layer before drawing or erasing."); return; }
             start = pointer = point;
-            if (app.Tool == Tool.Text) { Dispatcher.BeginInvoke(new Action(() => app.EditText(null, point))); return; }
+            if (app.Tool == Tool.Text) { Dispatcher.BeginInvoke(new Action(() => app.EditText(null, point, overlay))); return; }
             if (app.Tool == Tool.Select)
             {
                 var selected = app.Selected;
                 resizing = selected != null && (selected.Bounds.BottomRight - point).Length < 14 / app.Zoom;
                 original = resizing ? selected : app.VisibleItems.Reverse().FirstOrDefault(a => app.IsEditable(a) && Renderer.Hit(a, point, 7 / app.Zoom));
                 app.Selected = original; pending = original?.Clone(); app.Refresh();
-                if (doubleClick && original?.Tool == Tool.Text) { var text = original; Cancel(); Dispatcher.BeginInvoke(new Action(() => app.EditText(text, point))); return; }
+                if (doubleClick && original?.Tool == Tool.Text) { var text = original; Cancel(); Dispatcher.BeginInvoke(new Action(() => app.EditText(text, point, overlay))); return; }
                 down = original != null; return;
             }
             app.Selected = null; down = true; erasePrevious = point;

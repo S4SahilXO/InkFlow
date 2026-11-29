@@ -62,7 +62,8 @@ namespace InkFlow.UI
                 case Tool.Line: data = "M3,21 L21,3"; break;
                 case Tool.Arrow: data = "M3,21 L21,3 M10,3 L21,3 21,14"; break;
                 case Tool.Rectangle: data = "M3,5 L21,5 21,19 3,19 Z"; break;
-                case Tool.Circle: case Tool.Ellipse: data = "M12,3 A9,9 0 1 1 11.99,3"; break;
+                case Tool.Circle: data = "M12,3 A9,9 0 1 1 11.99,3"; break;
+                case Tool.Ellipse: data = "M12,5 A10,7 0 1 1 11.99,5"; break;
                 case Tool.Triangle: data = "M12,3 L22,21 2,21 Z"; break;
                 case Tool.Text: data = "M3,4 L21,4 M12,4 L12,21 M7,21 L17,21"; break;
                 default: data = "M5,3 L5,21 10,16 14,23 18,21 14,14 21,14 Z"; break;

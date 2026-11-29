@@ -32,7 +32,8 @@ namespace InkFlow.Services
         public Point Pointer { get; private set; }
         public Annotation Selected { get; set; }
         public int ActiveLayerId { get; set; }
-        public IEnumerable<Annotation> VisibleItems => Document.VisibleItems;
+        public IEnumerable<Annotation> VisibleItems => Document.VisibleItems.Where(a => a != editingText);
+        public bool EditingText => activeDialog is OnScreenTextWindow;
         public bool CanEditLayer => Document.Layers.Any(l => l.Id == ActiveLayerId && l.Visible && !l.Locked);
         public bool IsEditable(Annotation a) => Document.Layers.Any(l => l.Id == a.LayerId && l.Visible && !l.Locked);
         public string Status { get; private set; } = "Ready · offline and private";
@@ -55,6 +56,7 @@ namespace InkFlow.Services
         private string sessionPath;
         private bool sessionProtected;
         private Window activeDialog;
+        private Annotation editingText;
         public void Start()
         {
             string warning = null;
@@ -96,8 +98,11 @@ namespace InkFlow.Services
         {
             if (toolbar == null || !toolbar.IsLoaded) return new Rect[0];
             var handles = new HashSet<IntPtr>(overlays.Select(o => new WindowInteropHelper(o).Handle));
+            var textEditor = activeDialog as OnScreenTextWindow;
+            if (textEditor != null) handles.Add(new WindowInteropHelper(textEditor).Handle);
             var regions = Native.VisibleUiBounds(new WindowInteropHelper(toolbar).Handle, handles);
             var bounds = toolbar.InputBounds; if (!bounds.IsEmpty) regions.Add(bounds);
+            if (textEditor != null && !textEditor.FormatBounds.IsEmpty) regions.Add(textEditor.FormatBounds);
             return regions;
         }
         public void SetPointer(Point point)
@@ -224,13 +229,32 @@ namespace InkFlow.Services
                 Preferences.TextStyle = style; SavePreferences();
             }
         }
-        public void EditText(Annotation existing, Point location) => ShowDialog(new TextEditorWindow(this, existing, location, false));
+        public bool ApplyText(Annotation existing, Annotation candidate)
+        {
+            if (candidate == null || candidate.Tool != Tool.Text || string.IsNullOrWhiteSpace(candidate.Text)) return false;
+            Storage.Validate(new Session { Annotations = new List<Annotation> { candidate }, Layers = Document.Layers.Select(l => l.Clone()).ToList() });
+            if (existing != null && (!Document.Items.Contains(existing) || !IsEditable(existing))) return false;
+            if (existing == null && (!CanEditLayer || candidate.LayerId != ActiveLayerId || !CanAdd(candidate.Points.Count))) return false;
+            if (existing != null && (existing.Tool != Tool.Text || candidate.LayerId != existing.LayerId)) return false;
+            if (existing == null) Document.Add(candidate); else if (!Document.Replace(existing, candidate)) return false;
+            var style = candidate.Clone(); style.TextWidth = TextDefaults.TextWidth; style.TextHeight = TextDefaults.TextHeight;
+            Selected = candidate; TextDefaults = style; Refresh(); return true;
+        }
+        public void EditText(Annotation existing, Point location, DrawingOverlayWindow source)
+        {
+            if (activeDialog != null || Busy || Mode != InputMode.Drawing || (Tool != Tool.Text && Tool != Tool.Select) || (existing == null ? !CanEditLayer : !IsEditable(existing))) return;
+            editingText = existing; var selected = Selected; Selected = null;
+            try { ShowDialog(new OnScreenTextWindow(this, existing, location, source.Display.Bounds)); }
+            finally { editingText = null; if (Selected == null && selected != null && Document.Items.Contains(selected)) Selected = selected; Refresh(); }
+        }
         public bool? ShowDialog(Window dialog)
         {
             if (activeDialog != null) { activeDialog.Activate(); return false; }
-            var frozenViews = overlays.Where(o => o.FrozenImage != null && o.IsVisible).ToArray();
-            foreach (var overlay in overlays) { overlay.Surface.Cancel(); overlay.PassThrough(true); if (frozenViews.Contains(overlay)) overlay.Hide(); }
+            bool inlineText = dialog is OnScreenTextWindow;
+            var frozenViews = overlays.Where(o => !inlineText && o.FrozenImage != null && o.IsVisible).ToArray();
+            foreach (var overlay in overlays) { overlay.Surface.Cancel(); overlay.PassThrough(!inlineText); if (frozenViews.Contains(overlay)) overlay.Hide(); }
             shortcuts?.SetEscapeEnabled(false); activeDialog = dialog;
+            InvalidateDrawing();
             try { return dialog.ShowDialog(); }
             finally { activeDialog = null; foreach (var overlay in frozenViews) overlay.Show(); foreach (var overlay in overlays) overlay.UpdateMode(); shortcuts?.SetEscapeEnabled(Mode == InputMode.Drawing); }
         }

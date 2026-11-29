@@ -294,6 +294,128 @@ internal static class Program
                 toolbar.Close();
             }
         });
+        Test("Inline text drafts retain content, formatting and coordinates without mutating the source", () =>
+        {
+            var before = Text(); before.Bold = true; before.Underline = true; before.TextWidth = 480;
+            Annotation after; string error;
+            Check(TextEditing.TryBuild(before, "Answer: 42\nNext step", "#38BDF8", "36", out after, out error));
+            Check(after.Text == "Answer: 42\nNext step" && after.FontSize == 36 && after.Color == "#FF38BDF8");
+            Check(after.Bold && after.Underline && after.TextWidth == 480 && after.Points[0].X == before.Points[0].X);
+            after.Points[0].X += 20; Check(before.FontSize == 28 && before.Text != after.Text && before.Points[0].X == 10);
+        });
+        Test("Inline text validates empty labels, limits, colours and finite sizes", () =>
+        {
+            Annotation result; string error;
+            foreach (string value in new[] { "", " ", new string('a', 10001) }) Check(!TextEditing.TryBuild(Text(), value, "#123456", "28", out result, out error));
+            foreach (string value in new[] { "NaN", "Infinity", "7", "201", "abc" }) Check(!TextEditing.TryBuild(Text(), "Label", "#123456", value, out result, out error));
+            Check(!TextEditing.TryBuild(Text(), "Label", "red", "28", out result, out error));
+            Check(TextEditing.TryBuild(Text(), "Label", "#80123456", "200", out result, out error) && result.Color == "#80123456");
+        });
+        Test("Inline text coordinates respect negative monitor origins and annotation zoom", () =>
+        {
+            var label = Text(); label.Points[0] = new InkPoint(-1820, -200);
+            Check(TextEditing.ScreenBounds(label, new Point(-1920, -300), 2) == new Rect(-1720, -100, 640, 240));
+            Check(TextEditing.ScreenBounds(label, new Point(-1920, -300), .5) == new Rect(-1870, -250, 160, 60));
+        });
+        Test("Large on-screen labels grow to fit their rendered text", () =>
+        {
+            Annotation result; string error;
+            Check(TextEditing.TryBuild(Text(), "Large label", "#123456", "200", out result, out error));
+            Check(result.TextHeight > 200 && result.TextHeight <= 4000);
+            var drawing = Renderer.Create(result); Check(drawing.IsFrozen && !drawing.Bounds.IsEmpty);
+        });
+        Test("Applying inline text is one undoable edit and preferences contain no typed label", () =>
+        {
+            using (var controller = new AppController())
+            {
+                var preferences = new Preferences(); typeof(AppController).GetProperty("Preferences").SetValue(controller, preferences);
+                var label = Text(); Check(controller.ApplyText(null, label)); Check(controller.Document.Items.Single() == label);
+                var edited = label.Clone(); edited.Text = "Edited in place"; edited.FontSize = 48; edited.Color = "#FF38BDF8"; edited.TextHeight = 480;
+                Check(controller.ApplyText(label, edited)); Check(controller.Document.Items.Single() == edited);
+                Check(preferences.TextStyle.Text == "" && preferences.TextStyle.Points.Count == 0 && preferences.TextStyle.FontSize == 48 && preferences.TextStyle.TextHeight == 120);
+                controller.Document.Undo(); Check(controller.Document.Items.Single() == label && label.Text == "Hello Ω\nInkFlow");
+                controller.Document.Redo(); Check(controller.Document.Items.Single() == edited);
+                var path = FilePath("inline-text.inkflow"); Storage.SaveSession(path, new Session { Annotations = controller.Document.Items.ToList() }, false);
+                var loaded = Storage.LoadSession(path).Annotations.Single(); Check(loaded.Text == edited.Text && loaded.FontSize == 48 && loaded.Color == edited.Color);
+            }
+        });
+        Test("Inline text rejects stale, locked and invalid edits before changing the document", () =>
+        {
+            using (var controller = new AppController())
+            {
+                typeof(AppController).GetProperty("Preferences").SetValue(controller, new Preferences());
+                var label = Text(); controller.Document.Add(label); var stale = Text();
+                Check(!controller.ApplyText(stale, stale.Clone()));
+                controller.Document.SetLayers(new[] { new DrawingLayer { Id = 0, Locked = true } });
+                Check(!controller.ApplyText(label, label.Clone()) && !controller.ApplyText(null, Text()));
+                var invalid = label.Clone(); invalid.FontSize = double.NaN; Reject(() => controller.ApplyText(label, invalid));
+                Check(controller.Document.Items.Single() == label && controller.TextDefaults.Text == "");
+            }
+        });
+        Test("Short arrowheads stay within their shaft length and thin arrowheads remain selectable", () =>
+        {
+            var arrow = Shape(Tool.Arrow); arrow.Points = new List<InkPoint> { new InkPoint(0, 0), new InkPoint(4, 0) };
+            var geometry = Renderer.ShapeGeometry(arrow); Check(geometry.Bounds.Left >= 0 && geometry.Bounds.Right <= 4 && geometry.IsFrozen);
+            arrow.Points = new List<InkPoint> { new InkPoint(10, 10), new InkPoint(100, 10) }; arrow.Width = .5;
+            Check(arrow.Bounds.Contains(new Point(88, 4)) && Renderer.Hit(arrow, new Point(88, 4), .5));
+            foreach (var tool in new[] { Tool.Line, Tool.Arrow, Tool.Rectangle, Tool.Ellipse })
+                Check(Renderer.Create(Shape(tool)).IsFrozen);
+        });
+        Test("On-screen editor previews colour and size without changing the document or preferences", () =>
+        {
+            using (var controller = new AppController())
+            {
+                var preferences = new Preferences(); typeof(AppController).GetProperty("Preferences").SetValue(controller, preferences);
+                var owner = new Window(); Application.Current.MainWindow = owner;
+                var editor = new OnScreenTextWindow(controller, null, new Point(-860, 120), new System.Drawing.Rectangle(-960, 0, 960, 540));
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var input = (TextBox)typeof(OnScreenTextWindow).GetField("text", flags).GetValue(editor);
+                var color = (TextBox)typeof(OnScreenTextWindow).GetField("color", flags).GetValue(editor);
+                var size = (TextBox)typeof(OnScreenTextWindow).GetField("size", flags).GetValue(editor);
+                var format = (Border)typeof(OnScreenTextWindow).GetField("format", flags).GetValue(editor);
+                input.Text = "Answer: 42\nType exactly where you click"; color.Text = "#38BDF8"; size.Text = "36";
+                Check(input.FontSize == 36 && ((SolidColorBrush)input.Foreground).Color == ColorsEx.Parse("#38BDF8"));
+                Check(controller.Document.Items.Count == 0 && preferences.TextStyle == null);
+                var canvas = (Canvas)editor.Content; canvas.Measure(new Size(960, 540)); canvas.Arrange(new Rect(0, 0, 960, 540)); canvas.UpdateLayout();
+                typeof(OnScreenTextWindow).GetMethod("PositionControls", flags).Invoke(editor, null); canvas.UpdateLayout();
+                Check(Canvas.GetLeft(input) == 100 && Canvas.GetTop(input) == 120);
+                Check(Canvas.GetLeft(format) >= 0 && Canvas.GetLeft(format) + format.DesiredSize.Width <= 960);
+                Check(Canvas.GetTop(format) >= 0 && Canvas.GetTop(format) + format.DesiredSize.Height <= 540);
+                Check(VisualTreeHelper.HitTest(canvas, new Point(900, 500)).VisualHit == canvas && !input.AcceptsTab, "Outside clicks and keyboard navigation must remain available.");
+                var image = new RenderTargetBitmap(1440, 810, 144, 144, PixelFormats.Pbgra32); image.Render(canvas);
+                var draft = (Annotation)typeof(OnScreenTextWindow).GetField("draft", flags).GetValue(editor);
+                Annotation applied; string error; Check(TextEditing.TryBuild(draft, input.Text, color.Text, size.Text, out applied, out error));
+                applied.Points[0] = new InkPoint(100, 120);
+                var visual = new DrawingVisual(); using (var dc = visual.RenderOpen()) Renderer.Draw(dc, applied);
+                var savedImage = new RenderTargetBitmap(1440, 810, 144, 144, PixelFormats.Pbgra32); savedImage.Render(visual);
+                var region = new Int32Rect(150, 180, 480, (int)Math.Ceiling(input.Height * 1.5));
+                var previewInk = PixelBounds(image, region); var savedInk = PixelBounds(savedImage, region);
+                Check(Math.Abs(previewInk.X - savedInk.X) <= 3 && Math.Abs(previewInk.Y - savedInk.Y) <= 3 && Math.Abs(previewInk.Width - savedInk.Width) <= 3 && Math.Abs(previewInk.Height - savedInk.Height) <= 3, "Preview/saved ink: " + previewInk + " / " + savedInk);
+                var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(image));
+                using (var output = File.Create(FilePath("inline-text-editor.png"))) encoder.Save(output);
+                draft.Points[0] = new InkPoint(-10, 530); draft.TextWidth = 320; draft.TextHeight = 120;
+                typeof(OnScreenTextWindow).GetMethod("PositionControls", flags).Invoke(editor, null);
+                Check(Canvas.GetLeft(input) == 640 && Canvas.GetTop(input) == 420);
+                size.Text = "NaN"; Check(input.FontSize == 36); editor.Close(); owner.Close(); Application.Current.MainWindow = null;
+                Check(controller.Document.Items.Count == 0 && preferences.TextStyle == null);
+            }
+        });
+        Test("Compact shape options expose vector tools, thickness, colour and relevant fill controls", () =>
+        {
+            using (var controller = new AppController())
+            {
+                typeof(AppController).GetProperty("Preferences").SetValue(controller, new Preferences()); controller.SetTool(Tool.Arrow);
+                var toolbar = new MainToolbarWindow(controller);
+                var method = typeof(MainToolbarWindow).GetMethod("ShapeOptions", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var items = ((IEnumerable<object>)method.Invoke(toolbar, null)).OfType<MenuItem>().ToArray();
+                foreach (var tool in new[] { Tool.Line, Tool.Arrow, Tool.Rectangle, Tool.Circle, Tool.Ellipse, Tool.Triangle })
+                    Check(items.Any(item => item.ToolTip?.ToString().StartsWith(ToolHints.ToolName(tool) + "\n") == true && item.Header is StackPanel));
+                Check(items.Count(item => item.Header is StackPanel panel && panel.Children.OfType<Slider>().Any()) == 2);
+                Check(!items.Single(item => item.Header as string == "Fill shape").IsEnabled);
+                controller.SetTool(Tool.Rectangle); items = ((IEnumerable<object>)method.Invoke(toolbar, null)).OfType<MenuItem>().ToArray();
+                Check(items.Single(item => item.Header as string == "Fill shape").IsEnabled && controller.Document.Items.Count == 0); toolbar.Close();
+            }
+        });
         Console.WriteLine("RESULT: " + passed + " passed, " + failed + " failed"); return failed == 0 ? 0 : 1;
     }
     private static void Test(string name, Action body) { try { body(); passed++; Console.WriteLine("PASS " + name); } catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex.Message); } }
@@ -309,6 +431,14 @@ internal static class Program
         using (var output = File.Create(FilePath(filename))) encoder.Save(output);
     }
     private static void RejectAnnotation(Annotation a) => Reject(() => Storage.Validate(new Session { Annotations = new List<Annotation> { a } }));
+    private static Rect PixelBounds(BitmapSource image, Int32Rect region)
+    {
+        int stride = region.Width * 4; var pixels = new byte[stride * region.Height]; image.CopyPixels(region, pixels, stride, 0);
+        int left = region.Width, top = region.Height, right = -1, bottom = -1;
+        for (int y = 0; y < region.Height; y++) for (int x = 0; x < region.Width; x++)
+            if (pixels[y * stride + x * 4 + 3] >= 32) { left = Math.Min(left, x); top = Math.Min(top, y); right = Math.Max(right, x); bottom = Math.Max(bottom, y); }
+        return right < left ? Rect.Empty : new Rect(left, top, right - left + 1, bottom - top + 1);
+    }
     private static Annotation Ink() => new Annotation { Points = new List<InkPoint> { new InkPoint(10, 10, .7f), new InkPoint(100, 100) } };
     private static Annotation Shape(Tool tool) => new Annotation { Tool = tool, Points = new List<InkPoint> { new InkPoint(10, 10), new InkPoint(100, 100) } };
     private static Annotation Text() => new Annotation { Tool = Tool.Text, Points = new List<InkPoint> { new InkPoint(10, 10) }, Text = "Hello Ω\nInkFlow" };

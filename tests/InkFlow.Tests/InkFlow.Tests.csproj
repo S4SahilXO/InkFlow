@@ -12,7 +12,7 @@
     <FrameworkPathOverride>$(RuntimeFramework)</FrameworkPathOverride><_TargetFrameworkDirectories>$(RuntimeFramework);$(RuntimeFramework)\WPF</_TargetFrameworkDirectories><_FullFrameworkReferenceAssemblyPaths>$(RuntimeFramework)</_FullFrameworkReferenceAssemblyPaths>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Security"/><Reference Include="System.Runtime.Serialization"/><Reference Include="System.Xml"/><Reference Include="System.Xaml"/>
+    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Drawing"/><Reference Include="System.Security"/><Reference Include="System.Runtime.Serialization"/><Reference Include="System.Xml"/><Reference Include="System.Xaml"/>
     <Reference Include="WindowsBase"><HintPath>$(RuntimeFramework)\WPF\WindowsBase.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="PresentationCore"><HintPath>$(RuntimeFramework)\WPF\PresentationCore.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="PresentationFramework"><HintPath>$(RuntimeFramework)\WPF\PresentationFramework.dll</HintPath><Private>false</Private></Reference>

@@ -50,7 +50,7 @@ check("Protected sessions use Windows DPAPI CurrentUser only", "ProtectedData.Pr
 check("Partial eraser uses native vector stroke splitting", "stroke.GetEraseResult(path, tip)" in cs)
 check("Layer imports have count and ID validation", "layers.Count > 16" in cs and "!layerIds.Contains(a.LayerId)" in cs)
 installer = (root / "build/InkFlow.iss").read_text(encoding="utf-8")
-check("Setup is per-user, requires the runtime and blocks running apps", "PrivilegesRequired=lowest" in installer and "IsDotNetInstalled(net481, 0)" in installer and "AppMutex=Local\\InkFlow.Running" in installer and 'new Mutex(false, "Local\\\\InkFlow.Running")' in cs)
+check("Setup is per-user, requires the runtime and blocks running apps", "PrivilegesRequired=lowest" in installer and "IsDotNetInstalled(net481, 0)" in installer and '#define RunningMutex "Local\\InkFlow.Running"' in installer and "AppMutex={#RunningMutex}" in installer and 'new Mutex(false, "Local\\\\InkFlow.Running")' in cs)
 check("Setup installs explicit app files and retains user data", installer.count('Source: "{#PayloadDir}') == 2 and "[UninstallDelete]" not in installer and "[InstallDelete]" not in installer and "CloseApplications=no" in installer)
 setup_files = list(artifacts.glob("InkFlow-Setup-*-win-x64.exe"))
 check("Release includes a Windows setup executable", len(setup_files) == 1 and setup_files[0].read_bytes()[:2] == b"MZ")

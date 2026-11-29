@@ -34,10 +34,7 @@ namespace InkFlow.Core
                     var r = a.Bounds;
                     dc.PushClip(new RectangleGeometry(r));
                     if (a.TextBackground) dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(220, 24, 27, 35)), null, r, 5, 5);
-                    var text = new FormattedText(a.Text ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                        new Typeface(new FontFamily(a.FontFamily), a.Italic ? FontStyles.Italic : FontStyles.Normal, a.Bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal), a.FontSize, brush, 1);
-                    text.MaxTextWidth = Math.Max(1, r.Width - 12); text.MaxTextHeight = Math.Max(1, r.Height - 8);
-                    if (a.Underline) text.SetTextDecorations(TextDecorations.Underline);
+                    var text = FormatText(a, brush); text.MaxTextHeight = Math.Max(1, r.Height - 8);
                     dc.DrawText(text, new Point(r.X + 6, r.Y + 4)); dc.Pop();
                 }
                 else
@@ -55,6 +52,14 @@ namespace InkFlow.Core
             Color = ColorsEx.Parse(a.Color), Width = a.Width, Height = a.Width, FitToCurve = true, IgnorePressure = false,
             StylusTip = a.Tool == Tool.Highlighter || a.Tool == Tool.Marker ? StylusTip.Rectangle : StylusTip.Ellipse
         });
+        internal static FormattedText FormatText(Annotation a, Brush brush)
+        {
+            var text = new FormattedText(a.Text ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                new Typeface(new FontFamily(a.FontFamily), a.Italic ? FontStyles.Italic : FontStyles.Normal, a.Bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal), a.FontSize, brush, 1);
+            text.MaxTextWidth = Math.Max(1, a.TextWidth - 12);
+            if (a.Underline) text.SetTextDecorations(TextDecorations.Underline);
+            return text;
+        }
         public static Geometry ShapeGeometry(Annotation a)
         {
             var p = a.Points[0].Point; var q = a.Points[a.Points.Count - 1].Point;
@@ -77,7 +82,8 @@ namespace InkFlow.Core
                         Vector v = p - q;
                         if (v.Length > .01)
                         {
-                            v.Normalize(); v *= Math.Max(12, a.Width * 4);
+                            double head = Math.Min(v.Length * .8, Math.Max(12, a.Width * 4));
+                            v.Normalize(); v *= head;
                             Vector perpendicular = new Vector(-v.Y, v.X) * .5;
                             path.BeginFigure(q + v + perpendicular, false, false); path.LineTo(q, true, false); path.LineTo(q + v - perpendicular, true, false);
                         }

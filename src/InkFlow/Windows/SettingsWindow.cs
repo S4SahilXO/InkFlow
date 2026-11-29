@@ -76,7 +76,7 @@ namespace InkFlow.Windows
             storage.Children.Add(Ui.Text("Session: .inkflow (validated JSON, optionally Windows-protected). Image: PNG or JPEG. Only explicitly preserved laser strokes are persisted as normal ink. Text formatting defaults are remembered without storing typed text in preferences.", 12, true));
             storage.Children.Add(Ui.Heading("Local settings and optional recovery")); storage.Children.Add(Ui.Text(Storage.DataDirectory, 12, true));
             var privacy = tab("Privacy / About");
-            privacy.Children.Add(Ui.Text("InkFlow 1.5.0", 23)); privacy.Children.Add(Ui.Text("Private desktop annotations", 13, true));
+            privacy.Children.Add(Ui.Text("InkFlow 1.6.0", 23)); privacy.Children.Add(Ui.Text("Private desktop annotations", 13, true));
             privacy.Children.Add(Ui.Heading("Offline by design"));
             privacy.Children.Add(Ui.Text("No accounts, telemetry, advertisements, network clients, uploads, update services or startup registration. No administrator permissions. Captures occur only after Export or Freeze. Frozen images stay in memory and are released when Freeze is turned off or the app exits.", 13));
             privacy.Children.Add(Ui.Heading("Platform")); privacy.Children.Add(Ui.Text("C# · WPF · .NET Framework 4.8.1 · Win32\nNo third-party application dependencies.", 13));

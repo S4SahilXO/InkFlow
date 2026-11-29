@@ -9,10 +9,12 @@
   #define ProductId "InkFlow.SetupTest"
   #define ProductName "InkFlow Setup Test"
   #define SetupName "InkFlow-Setup-Test"
+  #define RunningMutex "Local\InkFlow.SetupTest.Running"
 #else
   #define ProductId "{{7D187D56-4E7B-4895-AF80-ACCA18DC2D75}"
   #define ProductName "InkFlow"
   #define SetupName "InkFlow-Setup-" + AppVersion + "-win-x64"
+  #define RunningMutex "Local\InkFlow.Running"
 #endif
 
 [Setup]
@@ -38,7 +40,7 @@ WizardStyle=modern dynamic
 DisableWelcomePage=no
 Compression=lzma2
 SolidCompression=yes
-AppMutex=Local\InkFlow.Running
+AppMutex={#RunningMutex}
 SetupMutex=Local\{#ProductName}.Setup
 CloseApplications=no
 RestartApplications=no

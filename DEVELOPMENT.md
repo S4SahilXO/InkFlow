@@ -44,6 +44,8 @@ Use `-OutputRoot artifacts\another-build` to isolate a build. Audit it with `pyt
 
 Runtime tests cover parsing, history, import validation, atomic writes, DPAPI, layers, partial erasing, rendering, toolbar templates, shortcuts, protected input regions, visibility, and foreground notifications. Offscreen toolbar renders are saved in the test data directory; they do not verify live input or window ordering.
 
+`OnScreenTextWindow` hosts the inline editor and its small formatting bar on the clicked monitor. Drafts remain separate from the document until Apply. `TextEditing` validates fields, measures text with the shared renderer, and converts document coordinates to screen bounds. Applying creates one history entry and stores only sanitized style defaults in preferences. While editing, the original text is hidden, frozen views stay visible, drawing input is blocked, and the editor's full-screen HWND is excluded from UI masking; only the formatting bar masks annotations. The session schema is unchanged, preserving compatibility with earlier files.
+
 ## Installer
 
 `build/InkFlow.iss` defines the per-user installer. `BuildSetup.ps1` locates ISCC or accepts `-InnoCompiler`. Setup installs the app and configuration, adds a Start menu shortcut, offers a desktop shortcut, and registers an uninstaller. Launching the app is an unchecked finish-page option. No framework download, startup entry, service, or security-policy change is included.

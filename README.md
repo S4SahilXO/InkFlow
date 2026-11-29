@@ -10,7 +10,7 @@ Built with C# and WPF. Works offline, with no accounts, ads, telemetry, or subsc
 
 Requires **Windows 10 21H2 or later (x64)** and **.NET Framework 4.8.1**.
 
-1. Download `InkFlow-Setup-1.5.0.0-win-x64.exe` from the [latest release](https://github.com/S4SahilXO/InkFlow/releases/latest).
+1. Download `InkFlow-Setup-1.6.0.0-win-x64.exe` from the [latest release](https://github.com/S4SahilXO/InkFlow/releases/latest).
 2. Open the installer and follow the setup wizard. Administrator access is not required.
 3. Open **InkFlow** from the Start menu. A desktop shortcut is optional during setup.
 
@@ -28,10 +28,14 @@ The **eye** hides or restores all annotations. The **bin** clears the screen in 
 
 Open **More** for save/open, image export, layers, presentation tools, settings, and exit. The tray icon restores a hidden dock. Settings includes light/dark themes, dock sizing, shortcuts, and the wider Classic toolbar.
 
+**Type on screen:** choose **T**, click anywhere, and type directly on the desktop. The small formatting bar offers colour swatches, custom HEX colour, and size. Press **Ctrl+Enter**, choose Apply, or click outside the label to finish. Enter starts a new line; Escape cancels. Use Select and double-click a label to edit it in place.
+
+**Clean arrows and shapes:** choose the shape tool and drag. Click it again or right-click for lines, arrows, boxes, circles, ellipses, and triangles, with thickness, colour, and fill controls. Hold **Shift** to snap lines/arrows or constrain proportions. Shapes remain vectors in editable sessions.
+
 ## Features
 
 - Pressure-aware pens, highlighter, marker, and fading laser ink
-- Partial or whole-stroke erasing, shapes, arrows, and formatted text
+- Partial or whole-stroke erasing, clean vector shapes, arrows, and inline formatted text
 - Undo/redo and up to 16 named layers with visibility and locking
 - HEX, RGB, and HSV colors, opacity, favorites, and saved palettes
 - Editable `.inkflow` sessions and transparent PNG or JPEG export

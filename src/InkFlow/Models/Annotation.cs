@@ -53,7 +53,8 @@ namespace InkFlow.Models
                 if (Points.Count == 0) return Rect.Empty;
                 if (Tool == Tool.Text) return new Rect(Points[0].X, Points[0].Y, TextWidth, TextHeight);
                 var r = new Rect(new Point(Points.Min(p => p.X), Points.Min(p => p.Y)), new Point(Points.Max(p => p.X), Points.Max(p => p.Y)));
-                r.Inflate(Math.Max(Width, Tool == Tool.Arrow ? Width * 5 : Width), Math.Max(Width, Tool == Tool.Arrow ? Width * 5 : Width));
+                double padding = Tool == Tool.Arrow ? Math.Max(Width, Math.Max(12, Width * 4) / 2 + Width / 2) : Width;
+                r.Inflate(padding, padding);
                 return r;
             }
         }
