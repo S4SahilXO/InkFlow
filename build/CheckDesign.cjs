@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const file = path.join(__dirname, '../design/inkflow-design-options.html');
+const source = fs.readFileSync(file, 'utf8');
+const script = source.match(/<script>([\s\S]*?)<\/script>/);
+if (!script) throw new Error('Design script is missing.');
+new vm.Script(script[1], { filename: file });
+if (source.includes('\\"') || source.includes('fetch(') || source.includes('XMLHttpRequest') || source.includes('<!doctype') || source.includes('<html')) throw new Error('Unexpected escaping, document shell, or network API.');
+const variants = [...source.matchAll(/data-variant="([^"]+)"/g)].map(match => match[1]);
+if (new Set(variants).size !== 3) throw new Error('Expected three distinct design concepts.');
+if (!source.includes('id="inkflow-design-options"') || !source.includes('id="inkflow-design-choice"')) throw new Error('A required root or status target is missing.');
+console.log('PASS design JavaScript syntax, required targets and three distinct variants');
+console.log('PASS fragment format and absence of network APIs');
+console.log('Browser rendering and interaction are not evaluated by this static check.');

@@ -1,0 +1,208 @@
+<div id="inkflow-design-options">
+  <div class="viz-carousel viz-dotted-background" aria-label="InkFlow compact design concepts">
+    <section data-variant="Pocket Dock" aria-label="Pocket Dock design">
+      <div class="if-concept-head"><span><strong>Pocket Dock</strong><span class="if-descriptor">Narrow vertical dock · recommended</span></span><button class="btn" type="button" data-prefer="Pocket Dock">Prefer this design</button></div>
+      <div class="if-stage" data-layout="pocket" aria-label="Pocket Dock appearance"></div>
+    </section>
+    <section data-variant="Slim Bar" aria-label="Slim Bar design" hidden>
+      <div class="if-concept-head"><span><strong>Slim Bar</strong><span class="if-descriptor">Low horizontal bar · clear screen edges</span></span><button class="btn" type="button" data-prefer="Slim Bar">Prefer this design</button></div>
+      <div class="if-stage" data-layout="bar" aria-label="Slim Bar appearance"></div>
+    </section>
+    <section data-variant="Mini Palette" aria-label="Mini Palette design" hidden>
+      <div class="if-concept-head"><span><strong>Mini Palette</strong><span class="if-descriptor">Small floating panel · more visible controls</span></span><button class="btn" type="button" data-prefer="Mini Palette">Prefer this design</button></div>
+      <div class="if-stage" data-layout="palette" aria-label="Mini Palette appearance"></div>
+    </section>
+  </div>
+  <p class="text-small" id="inkflow-design-choice" aria-live="polite">Proposed appearance · app styling changes follow your choice</p>
+</div>
+<style>
+#inkflow-design-options .if-concept-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;padding-right:90px}
+#inkflow-design-options .if-descriptor{display:block;opacity:.72;margin-top:3px}
+#inkflow-design-options .if-stage{--if-bg:light-dark(#ffffff,#1e222a);--if-text:light-dark(#202532,#edf0f6);--if-muted:light-dark(#f0f2f6,#2a303b);--if-secondary:light-dark(#647083,#a5afc1);--if-edge:light-dark(#dce1e9,#3b4351);--if-desktop:light-dark(#e9edf2,#11151b);--if-doc:light-dark(#ffffff,#20252d);--if-accent:#7c3aed;--if-on-accent:#fff;--if-ink:#7c3aed;--if-size:36px;position:relative;isolation:isolate;height:550px;width:100%;overflow:hidden;border-radius:14px;background:var(--if-desktop);color:var(--if-text);font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+#inkflow-design-options .if-stage *{box-sizing:border-box}
+#inkflow-design-options .if-desktop-head{position:absolute;top:0;left:0;right:0;height:43px;padding:0 18px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--if-edge);background:var(--if-doc);color:var(--if-secondary);font-size:12px}
+#inkflow-design-options .if-desktop-head i{width:15px;height:15px}
+#inkflow-design-options .if-concept-mark{margin-left:auto;font-size:11px;letter-spacing:.05em}
+#inkflow-design-options .if-document{position:absolute;left:106px;right:32px;top:77px;bottom:43px;padding:30px;background:var(--if-doc);border:1px solid var(--if-edge);border-radius:9px;box-shadow:0 5px 20px #00000005;overflow:hidden}
+#inkflow-design-options .if-doc-kicker{color:var(--if-secondary);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+#inkflow-design-options .if-doc-title{font-size:25px;line-height:1.25;font-weight:500;max-width:340px;margin:18px 0 16px;letter-spacing:-.6px}
+#inkflow-design-options .if-doc-line{height:7px;background:var(--if-edge);border-radius:2px;margin:11px 0;max-width:360px;opacity:.6}
+#inkflow-design-options .if-doc-line.short{width:68%}
+#inkflow-design-options .if-doc-line.tiny{width:47%}
+#inkflow-design-options .if-ink-box{border:2px solid var(--if-ink);border-radius:10px;padding:13px 15px;max-width:340px;margin-top:24px;transform:rotate(-1deg);color:var(--if-text);font-size:14px}
+#inkflow-design-options .if-ink-note{font-family:"Segoe Print","Segoe UI",sans-serif;font-size:19px;font-style:italic;color:var(--if-ink);transform:rotate(-4deg);margin:15px 10px}
+#inkflow-design-options .if-bottom-note{position:absolute;bottom:14px;right:18px;color:var(--if-secondary);font-size:11px}
+#inkflow-design-options .if-toolbar{position:absolute;z-index:3;background:var(--if-bg);border:1px solid var(--if-edge);border-radius:18px;padding:8px;box-shadow:0 10px 32px #00000022;display:flex;gap:3px;color:var(--if-text)}
+#inkflow-design-options .if-toolbar button,#inkflow-design-options .if-popover button{border:0;border-radius:10px;background:transparent;color:var(--if-text);min-width:var(--if-size);min-height:var(--if-size);padding:7px;display:flex;align-items:center;justify-content:center;gap:7px;font:inherit;position:relative}
+#inkflow-design-options .if-toolbar button:hover,#inkflow-design-options .if-popover button:hover{background:var(--if-muted)}
+#inkflow-design-options .if-toolbar button[aria-pressed="true"],#inkflow-design-options .if-popover button[aria-pressed="true"]{background:var(--if-accent);color:var(--if-on-accent)}
+#inkflow-design-options .if-toolbar button svg,#inkflow-design-options .if-popover button svg{width:19px;height:19px;flex-shrink:0;stroke-width:1.7}
+#inkflow-design-options .if-grip{display:flex;align-items:center;justify-content:center;color:var(--if-secondary);height:16px;cursor:grab}
+#inkflow-design-options .if-grip svg{width:16px;height:16px}
+#inkflow-design-options .if-separator{height:1px;background:var(--if-edge);margin:3px 2px}
+#inkflow-design-options .if-color-dot{width:19px;height:19px;border-radius:50%;background:var(--if-ink);box-shadow:0 0 0 3px var(--if-bg),0 0 0 4px var(--if-edge)}
+#inkflow-design-options .if-live{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--if-secondary);font-size:10px;height:16px}
+#inkflow-design-options .if-live span{height:5px;width:5px;background:var(--if-accent);border-radius:50%}
+#inkflow-design-options .if-tool-label{display:none}
+#inkflow-design-options [data-layout="pocket"] .if-toolbar{top:72px;left:18px;flex-direction:column;width:56px}
+#inkflow-design-options .if-popover{position:absolute;z-index:4;background:var(--if-bg);border:1px solid var(--if-edge);color:var(--if-text);border-radius:14px;box-shadow:0 12px 35px #00000020;width:216px;padding:14px;top:123px;left:86px}
+#inkflow-design-options .if-popover[hidden]{display:none}
+#inkflow-design-options .if-popover-head{display:flex;justify-content:space-between;align-items:center;font-weight:500;gap:8px;margin-bottom:13px}
+#inkflow-design-options .if-popover-head button{min-height:24px;min-width:24px;padding:3px}
+#inkflow-design-options .if-popover-head button svg{width:15px;height:15px}
+#inkflow-design-options .if-field-head{display:flex;align-items:center;justify-content:space-between;margin:12px 0 5px;color:var(--if-secondary);font-size:12px}
+#inkflow-design-options .if-popover input[type="range"]{accent-color:var(--if-accent);width:100%;margin:5px 0 13px;display:block}
+#inkflow-design-options .if-swatches{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+#inkflow-design-options .if-popover .if-swatch,#inkflow-design-options .if-palette-swatches .if-swatch{min-width:23px;min-height:23px;width:23px;height:23px;padding:0;border-radius:50%;background:var(--swatch);border:1px solid var(--if-edge)}
+#inkflow-design-options .if-popover .if-swatch[aria-pressed="true"]{outline:2px solid var(--if-text);outline-offset:2px}
+#inkflow-design-options .if-fine-print{font-size:11px;color:var(--if-secondary);display:flex;justify-content:space-between;margin-top:12px;gap:6px}
+#inkflow-design-options .if-popover .if-menu-action{width:100%;justify-content:flex-start;min-height:35px;border-radius:7px;text-align:left;font-size:12px}
+#inkflow-design-options .if-popover label{display:block;color:var(--if-secondary);font-size:12px;margin:10px 0 5px}
+#inkflow-design-options .if-popover input[type="text"]{display:block;width:100%;background:var(--if-muted);color:var(--if-text);border:1px solid var(--if-edge);padding:9px 10px;border-radius:7px;font:inherit}
+#inkflow-design-options .if-popover .if-editor-done{background:var(--if-accent);color:var(--if-on-accent);width:100%;margin-top:10px}
+#inkflow-design-options .if-action-status{position:absolute;left:106px;top:51px;z-index:1;color:var(--if-secondary);font-size:11px}
+#inkflow-design-options [data-layout="bar"] .if-toolbar{bottom:34px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);flex-direction:row;align-items:center;flex-wrap:wrap;border-radius:18px}
+#inkflow-design-options [data-layout="bar"] .if-grip{height:28px;width:12px}
+#inkflow-design-options [data-layout="bar"] .if-separator{height:23px;width:1px;margin:0 4px}
+#inkflow-design-options [data-layout="bar"] .if-live{display:none}
+#inkflow-design-options [data-layout="bar"] .if-document{left:34px;right:34px;bottom:122px}
+#inkflow-design-options [data-layout="bar"] .if-action-status{left:35px}
+#inkflow-design-options [data-layout="bar"] .if-popover{left:50%;transform:translateX(-50%);top:auto;bottom:105px}
+#inkflow-design-options [data-layout="palette"] .if-toolbar{top:105px;left:20px;width:224px;display:block;padding:12px}
+#inkflow-design-options .if-palette-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 10px;font-size:15px;font-weight:500}
+#inkflow-design-options .if-palette-title .if-grip{height:auto}
+#inkflow-design-options .if-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#inkflow-design-options .if-grid button{flex-direction:column;gap:5px;min-height:54px;font-size:11px}
+#inkflow-design-options .if-grid .if-tool-label{display:inline}
+#inkflow-design-options .if-palette-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:15px 4px}
+#inkflow-design-options .if-palette-footer{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#inkflow-design-options .if-palette-footer button{font-size:11px;padding:6px;min-height:30px}
+#inkflow-design-options [data-layout="palette"] .if-document{left:140px;right:24px}
+#inkflow-design-options [data-layout="palette"] .if-popover{left:auto;right:20px;top:142px}
+#inkflow-design-options .if-inline-size{display:flex;gap:10px;align-items:center;color:var(--if-secondary);font-size:11px;margin:8px 4px}
+#inkflow-design-options .if-inline-size input{min-width:30px;width:100%;accent-color:var(--if-accent)}
+#inkflow-design-options .if-choose-label{font-weight:500}
+@media(max-width:520px){#inkflow-design-options .if-concept-head{padding-right:0;gap:10px}#inkflow-design-options .if-stage{height:550px}#inkflow-design-options .if-document{left:92px;right:14px;padding:22px 18px;top:80px}#inkflow-design-options .if-doc-title{font-size:21px}#inkflow-design-options .if-action-status{left:93px}#inkflow-design-options .if-concept-mark{display:none}#inkflow-design-options [data-layout="bar"] .if-toolbar{justify-content:center;bottom:25px;width:calc(100% - 32px);max-width:460px}#inkflow-design-options [data-layout="bar"] .if-document{left:16px;right:16px;bottom:142px}#inkflow-design-options [data-layout="bar"] .if-popover{bottom:142px}#inkflow-design-options [data-layout="palette"] .if-document{left:78px;right:14px}#inkflow-design-options [data-layout="palette"] .if-toolbar{left:16px;top:115px}#inkflow-design-options [data-layout="palette"] .if-popover{top:170px;right:12px}#inkflow-design-options .if-bottom-note{right:13px}}
+@media(pointer:coarse){#inkflow-design-options .if-stage{height:620px}#inkflow-design-options .if-toolbar button,#inkflow-design-options .if-popover button{min-width:44px;min-height:44px}#inkflow-design-options [data-layout="pocket"] .if-toolbar{width:64px;left:12px}#inkflow-design-options .if-popover{left:84px;width:220px}#inkflow-design-options .if-popover .if-swatch{min-width:44px;min-height:44px;width:44px;height:44px}#inkflow-design-options .if-popover .if-swatches{gap:13px}#inkflow-design-options .if-popover input[type="text"]{font-size:16px}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('inkflow-design-options');
+  const choice = root.querySelector('#inkflow-design-choice');
+  const saved = window.openai?.widgetState || {};
+  let preferred = saved.modelContent?.preferredDesign || null;
+  const designs = {};
+  const colors = ['#7c3aed','#0891b2','#eab308','#f43f5e','#16a34a','#f8fafc'];
+  const tools = [
+    ['cursor','mouse-pointer-2','Interact'],['pen','pen-line','Pen'],['highlight','highlighter','Highlight'],
+    ['erase','eraser','Eraser'],['shape','shapes','Shapes'],['text','type','Text']
+  ];
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const button = (key, name, label, extra='') => `<button type="button" class="cursor-interaction" data-action="${key}" aria-label="${label}" data-tooltip="${label}" ${extra}>${icon(name)}<span class="if-tool-label">${label}</span></button>`;
+  const swatches = () => colors.map(c => `<button type="button" class="if-swatch cursor-interaction" data-color="${c}" aria-label="Ink color ${c}" style="--swatch:${c}"></button>`).join('');
+  function remember() {
+    if (window.openai?.setWidgetState) {
+      window.openai.setWidgetState({modelContent:{preferredDesign:preferred},privateContent:{designs:Object.fromEntries(Object.entries(designs).map(([key,d])=>[key,{accent:d.state.accent,radius:d.state.radius,theme:d.state.theme,density:d.state.density,ink:d.state.ink}]))}}).catch(()=>{});
+    }
+  }
+  function icons() { if (globalThis.lucide) globalThis.lucide.createIcons({attrs:{width:18,height:18}}); }
+  root.querySelectorAll('.if-stage').forEach((stage,index) => {
+    const name = stage.closest('[data-variant]').dataset.variant;
+    const restored = saved.privateContent?.designs?.[name] || {};
+    const state = {accent:restored.accent || '#7c3aed',radius:restored.radius || 18,theme:restored.theme || 'System',density:restored.density || 'Compact',ink:restored.ink || '#7c3aed',tool:'pen',width:3,opacity:90,popup:index===0?'pen':null,mode:'Drawing',note:'Focus here'};
+    stage.innerHTML = `<div class="if-desktop-head">${icon('file-text')}<span>Notes.pdf</span><span class="if-concept-mark">DESIGN CONCEPT</span></div>
+      <div class="if-action-status" aria-live="polite">Drawing · Pen · 3 px</div>
+      <div class="if-document" aria-label="Sample document with annotation"><div class="if-doc-kicker">Project notes</div><div class="if-doc-title">Make room for your ideas.</div><div class="if-doc-line"></div><div class="if-doc-line short"></div><div class="if-doc-line"></div><div class="if-ink-box">Keep the essentials within reach.</div><div class="if-ink-note">Focus here</div><div class="if-doc-line short"></div><div class="if-doc-line tiny"></div></div>
+      <div class="if-toolbar" role="toolbar" aria-label="${name} annotation toolbar"></div><div class="if-popover" hidden></div><div class="if-bottom-note">Esc to interact · Ctrl + Alt + P to draw</div>`;
+    const toolbar = stage.querySelector('.if-toolbar');
+    const popover = stage.querySelector('.if-popover');
+    const status = stage.querySelector('.if-action-status');
+    if (stage.dataset.layout==='palette') {
+      toolbar.innerHTML = `<div class="if-palette-title"><span>InkFlow</span><span class="if-grip" aria-hidden="true">${icon('grip-horizontal')}</span></div><div class="if-grid">${tools.map(t=>button(...t)).join('')}</div><div class="if-palette-swatches">${swatches()}</div><div class="if-inline-size"><span>Size</span><input aria-label="Ink width" type="range" min="1" max="12" value="3"><span class="if-width-label">3px</span></div><div class="if-palette-footer">${button('undo','undo-2','Undo')}${button('layers','layers','Layers')}${button('more','ellipsis','More')}</div>`;
+    } else {
+      toolbar.innerHTML = `<div class="if-grip" aria-hidden="true">${icon(stage.dataset.layout==='bar'?'grip-vertical':'grip-horizontal')}</div>${tools.map(t=>button(...t)).join('')}<div class="if-separator"></div><button type="button" data-action="color" aria-label="Ink color and pen settings" class="cursor-interaction" data-tooltip="Color & thickness"><span class="if-color-dot"></span></button>${button('undo','undo-2','Undo')}${button('more','ellipsis','More')}<div class="if-live"><span></span>INK</div>`;
+    }
+    function appearance() {
+      stage.style.setProperty('--if-accent',state.accent);
+      stage.style.setProperty('--if-ink',state.ink);
+      const rgb = state.accent.slice(1).match(/../g)?.map(h=>parseInt(h,16)) || [124,58,237];
+      stage.style.setProperty('--if-on-accent',(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000>160?'#15191f':'#ffffff');
+      stage.style.setProperty('--if-size',state.density==='Compact'?'36px':'40px');
+      toolbar.style.borderRadius=state.radius+'px';
+      stage.style.colorScheme=state.theme==='System'?'inherit':state.theme.toLowerCase();
+      stage.querySelectorAll('[data-action]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.action===state.tool)));
+      stage.querySelector('.if-ink-box').style.borderWidth=state.width+'px';
+      stage.querySelector('.if-ink-box').style.opacity=state.opacity/100;
+      stage.querySelector('.if-ink-note').textContent=state.note;
+      stage.querySelectorAll('.if-width-label').forEach(n=>n.textContent=state.width+'px');
+      status.textContent=state.mode==='Drawing'?`Drawing · ${state.tool==='highlight'?'Highlighter':state.tool.charAt(0).toUpperCase()+state.tool.slice(1)} · ${state.width} px`:'Click-through · your desktop receives input';
+      stage.querySelector('.if-document').style.opacity=state.mode==='Drawing'?'1':'.82';
+      icons();
+    }
+    function showPopover() {
+      if (!state.popup) { popover.hidden=true; return; }
+      popover.hidden=false;
+      const close = `<button type="button" data-action="close" class="cursor-interaction" aria-label="Close options">${icon('x')}</button>`;
+      if (state.popup==='more') {
+        popover.innerHTML=`<div class="if-popover-head"><span>InkFlow</span>${close}</div>${[['layers','layers','Layers'],['save','save','Save session'],['export','image','Export image'],['freeze','snowflake','Freeze screen'],['settings','settings-2','Settings']].map(t=>`<button type="button" class="if-menu-action cursor-interaction" data-action="${t[0]}">${icon(t[1])}${t[2]}</button>`).join('')}<div class="if-fine-print"><span>Offline · no accounts</span><span>1.1</span></div>`;
+      } else if(state.popup==='layers') {
+        popover.innerHTML=`<div class="if-popover-head"><span>Layers</span>${close}</div><button class="if-menu-action cursor-interaction" data-action="layer-notes" type="button" aria-pressed="true">${icon('layers')}Notes<span style="margin-left:auto">2</span></button><button class="if-menu-action cursor-interaction" data-action="layer-guides" type="button">${icon('lock-keyhole')}Guides<span style="margin-left:auto">1</span></button><div class="if-fine-print"><span>Visible, unlocked layer</span></div>`;
+      } else if(state.popup==='text') {
+        popover.innerHTML=`<div class="if-popover-head"><span>Text</span>${close}</div><label>Annotation</label><input type="text" aria-label="Sample annotation text" maxlength="45" value=""><div class="if-fine-print"><span>Segoe UI</span><span>24 px</span></div><button class="if-editor-done cursor-interaction" data-action="apply-text" type="button">Place text</button>`;
+        popover.querySelector('input').value=state.note;
+      } else if(state.popup==='settings') {
+        popover.innerHTML=`<div class="if-popover-head"><span>Quick settings</span>${close}</div><button type="button" class="if-menu-action cursor-interaction" data-action="toggle-theme">${icon('sun-moon')}Theme: ${state.theme}</button><button type="button" class="if-menu-action cursor-interaction" data-action="toggle-density">${icon('panel-left-close')}Size: ${state.density}</button><div class="if-fine-print"><span>More options in the full app</span></div>`;
+      } else {
+        const heading=state.tool==='erase'?'Eraser':state.tool==='shape'?'Shape style':'Pen settings';
+        popover.innerHTML=`<div class="if-popover-head"><span>${heading}</span>${close}</div><div class="if-field-head"><span>Thickness</span><span class="if-width-label">${state.width}px</span></div><input type="range" aria-label="Stroke thickness" min="1" max="12" value="${state.width}"><div class="if-swatches">${swatches()}</div><div class="if-field-head"><span>Opacity</span><span class="if-opacity-label">${state.opacity}%</span></div><input type="range" aria-label="Stroke opacity" min="20" max="100" value="${state.opacity}"><div class="if-fine-print"><span>Custom colors…</span><span>HEX · RGB · HSV</span></div>`;
+      }
+      icons();
+    }
+    stage.addEventListener('click',e=>{
+      const swatch=e.target.closest('[data-color]');
+      if(swatch){state.ink=swatch.dataset.color;appearance();remember();return;}
+      const b=e.target.closest('[data-action]'); if(!b)return;
+      const action=b.dataset.action;
+      if(action==='close'){state.popup=null;showPopover();return;}
+      if(action==='apply-text'){state.note=popover.querySelector('input').value || 'Focus here';state.popup=null;showPopover();appearance();return;}
+      if(action==='cursor'){state.tool='cursor';state.mode='Click-through';state.popup=null;}
+      else if(['pen','highlight','erase','shape','text'].includes(action)){state.tool=action;state.mode='Drawing';state.popup=action==='text'?'text':'pen';}
+      else if(action==='color'){state.popup='pen';}
+      else if(['more','layers','settings'].includes(action)){state.popup=state.popup===action?null:action;}
+      else if(action==='undo'){state.note=state.note==='Focus here'?'Annotation undone':'Focus here';status.textContent='Preview · Undo';}
+      else if(action==='toggle-theme'){state.theme=state.theme==='Dark'?'Light':'Dark';}
+      else if(action==='toggle-density'){state.density=state.density==='Compact'?'Comfortable':'Compact';}
+      else if(action.startsWith('layer-')){popover.querySelectorAll('[data-action^="layer-"]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));status.textContent=action==='layer-notes'?'Drawing · Notes layer':'Guides layer · locked';return;}
+      else {status.textContent=`Concept preview · ${action.charAt(0).toUpperCase()+action.slice(1)} is in the full desktop app`;state.popup=null;showPopover();return;}
+      showPopover();appearance();remember();
+    });
+    stage.addEventListener('input',e=>{
+      if(e.target.matches('input[aria-label="Stroke opacity"]')){state.opacity=Number(e.target.value);popover.querySelector('.if-opacity-label').textContent=state.opacity+'%';}
+      else if(e.target.matches('input[type="range"]')){state.width=Number(e.target.value);}
+      else return;
+      appearance();
+    });
+    stage.addEventListener('keydown',e=>{if(e.key==='Escape'){state.popup=null;state.mode='Click-through';state.tool='cursor';showPopover();appearance();}});
+    designs[name]={state,appearance};appearance();showPopover();
+    if(globalThis.Tweak){
+      const tweak=new globalThis.Tweak({container:toolbar,onChange:()=>{appearance();remember();}});
+      tweak.addColorPicker(state,'accent',{label:'Accent color',reference:'--if-accent'});
+      tweak.addSelect(state,'theme',{label:'Appearance',options:['System','Dark','Light']});
+      tweak.addSelect(state,'density',{label:'Control size',options:['Compact','Comfortable']});
+      tweak.addSlider(state,'radius',{label:'Corner radius',min:8,max:24,unit:'px'});
+    }
+  });
+  root.querySelectorAll('[data-prefer]').forEach(b=>b.addEventListener('click',()=>{
+    preferred=b.dataset.prefer;
+    root.querySelectorAll('[data-prefer]').forEach(other=>{other.setAttribute('aria-pressed',String(other.dataset.prefer===preferred));other.textContent=other.dataset.prefer===preferred?'Preferred design':'Prefer this design';});
+    choice.textContent=`Preferred: ${preferred} · tell me your final choice in chat`;remember();
+  }));
+  if(preferred)choice.textContent=`Preferred: ${preferred} · tell me your final choice in chat`;
+  window.addEventListener('openai:set_globals',event=>{
+    const incoming=event.detail?.globals?.widgetState;
+    if(!incoming)return;
+    const next=incoming.modelContent?.preferredDesign;
+    if(next){preferred=next;choice.textContent=`Preferred: ${preferred} · tell me your final choice in chat`;}
+  });
+})();
+</script>

@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InkFlow", "src\InkFlow\InkFlow.csproj", "{3A6FC708-E862-481C-AC05-7BA60D840C20}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InkFlow.Tests", "tests\InkFlow.Tests\InkFlow.Tests.csproj", "{80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|x64 = Debug|x64
+        Release|x64 = Release|x64
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {3A6FC708-E862-481C-AC05-7BA60D840C20}.Debug|x64.ActiveCfg = Debug|x64
+        {3A6FC708-E862-481C-AC05-7BA60D840C20}.Debug|x64.Build.0 = Debug|x64
+        {3A6FC708-E862-481C-AC05-7BA60D840C20}.Release|x64.ActiveCfg = Release|x64
+        {3A6FC708-E862-481C-AC05-7BA60D840C20}.Release|x64.Build.0 = Release|x64
+        {80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}.Debug|x64.ActiveCfg = Debug|x64
+        {80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}.Debug|x64.Build.0 = Debug|x64
+        {80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}.Release|x64.ActiveCfg = Release|x64
+        {80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}.Release|x64.Build.0 = Release|x64
+    EndGlobalSection
+EndGlobal

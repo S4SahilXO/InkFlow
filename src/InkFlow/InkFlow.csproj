@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <ProjectGuid>{3A6FC708-E862-481C-AC05-7BA60D840C20}</ProjectGuid>
+    <OutputType>WinExe</OutputType><RootNamespace>InkFlow</RootNamespace><AssemblyName>InkFlow</AssemblyName>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion><PlatformTarget>x64</PlatformTarget><LangVersion>latest</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath><Optimize>true</Optimize><WarningLevel>4</WarningLevel><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationManifest>app.manifest</ApplicationManifest><ApplicationIcon>Resources\InkFlow.ico</ApplicationIcon>
+    <RuntimeFramework>$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319</RuntimeFramework>
+  </PropertyGroup>
+  <!-- The installed runtime assemblies provide a local fallback when the developer targeting pack is absent. -->
+  <PropertyGroup Condition="!Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8.1\mscorlib.dll')">
+    <FrameworkPathOverride>$(RuntimeFramework)</FrameworkPathOverride>
+    <_TargetFrameworkDirectories>$(RuntimeFramework);$(RuntimeFramework)\WPF</_TargetFrameworkDirectories>
+    <_FullFrameworkReferenceAssemblyPaths>$(RuntimeFramework)</_FullFrameworkReferenceAssemblyPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Xml"/><Reference Include="System.Xaml"/>
+    <Reference Include="System.Runtime.Serialization"/><Reference Include="System.Security"/><Reference Include="System.Drawing"/><Reference Include="System.Windows.Forms"/>
+    <Reference Include="WindowsBase"><HintPath>$(RuntimeFramework)\WPF\WindowsBase.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationCore"><HintPath>$(RuntimeFramework)\WPF\PresentationCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationFramework"><HintPath>$(RuntimeFramework)\WPF\PresentationFramework.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="**\*.cs" Exclude="obj\**;bin\**"/>
+    <EmbeddedResource Include="Resources\Theme.xaml"><LogicalName>InkFlow.Resources.Theme.xaml</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Resources\InkFlow.ico"><LogicalName>InkFlow.Resources.InkFlow.ico</LogicalName></EmbeddedResource>
+    <None Include="App.config"/><None Include="app.manifest"/>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>

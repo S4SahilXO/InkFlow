@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration><Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <ProjectGuid>{80AF6A7E-8B3E-4336-A9AA-CA26C71FE4D4}</ProjectGuid>
+    <OutputType>Exe</OutputType><RootNamespace>InkFlow.Tests</RootNamespace><AssemblyName>InkFlow.Tests</AssemblyName>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion><PlatformTarget>x64</PlatformTarget><LangVersion>latest</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath><Optimize>true</Optimize><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RuntimeFramework>$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319</RuntimeFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="!Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8.1\mscorlib.dll')">
+    <FrameworkPathOverride>$(RuntimeFramework)</FrameworkPathOverride><_TargetFrameworkDirectories>$(RuntimeFramework);$(RuntimeFramework)\WPF</_TargetFrameworkDirectories><_FullFrameworkReferenceAssemblyPaths>$(RuntimeFramework)</_FullFrameworkReferenceAssemblyPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Security"/><Reference Include="System.Runtime.Serialization"/><Reference Include="System.Xml"/><Reference Include="System.Xaml"/>
+    <Reference Include="WindowsBase"><HintPath>$(RuntimeFramework)\WPF\WindowsBase.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationCore"><HintPath>$(RuntimeFramework)\WPF\PresentationCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationFramework"><HintPath>$(RuntimeFramework)\WPF\PresentationFramework.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="Program.cs"/>
+    <ProjectReference Include="..\..\src\InkFlow\InkFlow.csproj"><Project>{3A6FC708-E862-481C-AC05-7BA60D840C20}</Project><Name>InkFlow</Name></ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>
