@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateSet('Build','Test','Release')][string]$Task = 'Release', [switch]$CompileTestsOnly, [string]$OutputRoot = 'artifacts')
+param([ValidateSet('Build','Test','Release')][string]$Task = 'Release', [switch]$CompileTestsOnly, [string]$OutputRoot = 'artifacts', [string]$InnoCompiler)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $artifactRoot = [System.IO.Path]::GetFullPath((Join-Path $projectRoot $OutputRoot))
@@ -43,16 +43,11 @@ if ($Task -in @('Test','Release')) {
 if ($Task -eq 'Release') {
     $archive = Join-Path $artifactRoot 'InkFlow-portable-win-x64.zip'
     Compress-Archive -LiteralPath @($exe, (Join-Path $releaseDirectory 'InkFlow.exe.config')) -DestinationPath $archive -Force
-    $installerDirectory = Join-Path $artifactRoot 'installer'
-    New-Item -ItemType Directory -Path $installerDirectory -Force | Out-Null
-    foreach ($name in @('InkFlow.exe','InkFlow.exe.config')) { Copy-Item -LiteralPath (Join-Path $releaseDirectory $name) -Destination (Join-Path $installerDirectory $name) }
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.ps1') -Destination (Join-Path $installerDirectory 'Install.ps1')
-    $packageFiles = foreach ($name in @('InkFlow.exe','InkFlow.exe.config')) { [pscustomobject]@{ Name = $name; Sha256 = (Get-FileHash -LiteralPath (Join-Path $installerDirectory $name) -Algorithm SHA256).Hash } }
-    [pscustomobject]@{ Application = 'InkFlow'; Schema = 1; Files = @($packageFiles) } | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $installerDirectory 'package.json')
-    $installerArchive = Join-Path $artifactRoot 'InkFlow-installer-win-x64.zip'
-    Compress-Archive -LiteralPath @((Join-Path $installerDirectory 'InkFlow.exe'),(Join-Path $installerDirectory 'InkFlow.exe.config'),(Join-Path $installerDirectory 'Install.ps1'),(Join-Path $installerDirectory 'package.json')) -DestinationPath $installerArchive -Force
     & (Join-Path $PSScriptRoot 'PackageSource.ps1') -OutputRoot $OutputRoot
-    @($exe, $archive, $installerArchive, (Join-Path $artifactRoot 'InkFlow-source.zip')) | ForEach-Object {
+    & (Join-Path $PSScriptRoot 'BuildSetup.ps1') -OutputRoot $OutputRoot -InnoCompiler $InnoCompiler
+    $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion
+    $setup = Join-Path $artifactRoot "InkFlow-Setup-$version-win-x64.exe"
+    @($exe, $setup, $archive, (Join-Path $artifactRoot 'InkFlow-source.zip')) | ForEach-Object {
         $hash = Get-FileHash -LiteralPath $_ -Algorithm SHA256
         $hash.Hash + '  ' + [IO.Path]::GetFileName($hash.Path)
     } | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $artifactRoot 'SHA256SUMS.txt')

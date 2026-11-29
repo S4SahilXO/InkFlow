@@ -10,13 +10,14 @@ using InkFlow.Services;
 
 [assembly: AssemblyTitle("InkFlow")]
 [assembly: AssemblyDescription("Private offline desktop annotations")]
-[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 namespace InkFlow
 {
     public sealed class App : Application
     {
         private AppController controller;
         private Mutex instance;
+        private Mutex installerGuard;
         [STAThread]
         public static int Main(string[] args)
         {
@@ -36,6 +37,7 @@ namespace InkFlow
             bool created;
             instance = new Mutex(true, "Local\\InkFlow-" + System.Security.Principal.WindowsIdentity.GetCurrent().User.Value, out created);
             if (!created) { MessageBox.Show("InkFlow is already running. Use Ctrl+Alt+H or its tray icon to show the toolbar.", "InkFlow"); Shutdown(); return; }
+            installerGuard = new Mutex(false, "Local\\InkFlow.Running");
             try
             {
                 using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("InkFlow.Resources.Theme.xaml"))
@@ -46,7 +48,7 @@ namespace InkFlow
         }
         protected override void OnExit(ExitEventArgs e)
         {
-            controller?.Dispose(); instance?.Dispose(); base.OnExit(e);
+            controller?.Dispose(); installerGuard?.Dispose(); instance?.Dispose(); base.OnExit(e);
         }
     }
 }

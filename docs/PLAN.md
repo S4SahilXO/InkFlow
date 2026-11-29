@@ -8,4 +8,4 @@ Implement tools, history, validated atomic session storage, explicit exports, pa
 
 Validation: compile release with installed Roslyn; run dependency-free STA tests of history, geometry, malformed imports, JSON round trips, settings, colors and rendering. Run native UI smoke tests where available. Document untested hardware paths (stylus, mixed-DPI monitors) honestly. Audit source and release dependencies and produce a minimal portable folder and ZIP.
 
-Risks: secure desktop/exclusive fullscreen applications are outside normal overlay support; global shortcuts can conflict; mixed-DPI hardware requires real hardware verification; screen captures can include confidential visible content and therefore are never automatic. Optional installer, startup registration and layers are excluded initially as allowed by the brief.
+Risks: secure desktop/exclusive fullscreen applications are outside normal overlay support; global shortcuts can conflict; mixed-DPI hardware requires real hardware verification; screen captures can include confidential visible content and therefore are never automatic. Layers and per-user setup are implemented. Startup registration is not included.

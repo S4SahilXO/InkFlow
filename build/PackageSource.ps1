@@ -7,7 +7,7 @@ $artifactRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot $OutputRoot))
 if (!$artifactRoot.StartsWith($projectRoot.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'OutputRoot must stay inside InkFlow.' }
 New-Item -ItemType Directory -Path $artifactRoot -Force | Out-Null
 $archivePath = Join-Path $artifactRoot 'InkFlow-source.zip'
-$files = @('InkFlow.sln','README.md','DEVELOPMENT.md','SECURITY.md','.gitignore','docs\DEPENDENCIES.md','docs\PLAN.md') | ForEach-Object { Get-Item -LiteralPath (Join-Path $projectRoot $_) }
+$files = @('InkFlow.sln','README.md','DEVELOPMENT.md','SECURITY.md','.gitignore','docs\DEPENDENCIES.md','docs\PLAN.md','docs\USAGE.md') | ForEach-Object { Get-Item -LiteralPath (Join-Path $projectRoot $_) }
 foreach ($folder in @('src','tests','build','design')) {
     $files += Get-ChildItem -LiteralPath (Join-Path $projectRoot $folder) -Recurse -File -Force | Where-Object { $_.FullName.Substring($projectRoot.Length + 1) -notmatch '(^|\\)(bin|obj|artifacts|\.git)(\\|$)' }
 }

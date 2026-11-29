@@ -2,88 +2,74 @@
 
 ## Requirements
 
-Windows x64, .NET Framework 4.8.1, PowerShell 5.1+, and an installed Roslyn C# compiler (Visual Studio 18 Build Tools is available on the inspected machine). Python is used only for the optional static audit. No NuGet, package restore, modern .NET SDK, web framework or external build download is required.
+- Windows x64 and .NET Framework 4.8.1
+- Visual Studio Build Tools with a Roslyn C# compiler
+- PowerShell 5.1 or later
+- Inno Setup 6.6+ or 7 for the setup executable
+- Python 3 for the optional static audit; Node.js for the optional design check
 
-`build/Build.ps1` checks known Visual Studio Build Tools compiler paths and uses the installed framework assemblies. The `.csproj` files prefer the installed targeting pack, falling back to installed runtime assemblies when that pack is absent. This fallback is intended for this Windows build environment; install a proper developer targeting pack only with explicit approval if needed elsewhere.
+No NuGet packages are used. Scripts use installed tools and never download prerequisites. `Build.ps1` searches the Visual Studio 18 and 2022 Build Tools compiler paths. The solution projects prefer the targeting pack and otherwise reference installed framework assemblies.
 
 ## Structure
 
 ```text
-InkFlow/
-  InkFlow.sln
-  src/InkFlow/
-    InkFlow.csproj
-    App.cs                 # STA WPF entry point, embedded theme, single instance
-    App.config
-    app.manifest           # asInvoker, per-monitor V2
-    Core/                  # Document/layer history, renderer, partial eraser, safe storage
-    Models/                # Annotation/session DTOs, preferences and palettes
-    Services/              # App coordination, shortcuts, captures, narrow Win32 API
-    UI/                    # Drawing surface and shared local controls/icons
-    Windows/               # Toolbar, per-monitor overlay, settings/color/text/export
-    Resources/             # Embedded local XAML theme and generated icon
-  tests/InkFlow.Tests/      # Dependency-free STA assertion-based tests
-  build/                   # Build/package, per-user installer, icon and static audit
-  docs/                    # Inspection, plan, inventory, validation and report
-  artifacts/
-    portable/              # Only executable and runtime configuration
-    tests/                 # Compiled tests and isolated test data when executable
-    InkFlow-portable-win-x64.zip
-    InkFlow-installer-win-x64.zip
+src/InkFlow/
+  App.cs              WPF entry point and single-instance guard
+  Core/               Document, history, geometry, rendering, storage
+  Models/             Session and preferences data
+  Services/           Controller, shortcuts, capture, Win32 APIs
+  UI/                 Drawing surface and shared controls
+  Windows/            Dock, overlays, settings, and dialogs
+  Resources/          Theme, vector logo, and application icon
+tests/InkFlow.Tests/   Dependency-free STA runtime tests
+build/                Build, setup, packaging, and audit scripts
+design/               Design notes and standalone layout concepts
+docs/                 Usage and platform dependencies
 ```
 
-Windows are implemented in C# with WPF controls. The trusted embedded theme is XAML. Imported sessions are JSON, never XAML.
+Windows use native WPF controls. Sessions are validated JSON; imported files never reach the XAML loader. Only the embedded theme is loaded as XAML.
 
-The default generated output is `artifacts/`, which is excluded from Git. Build a separate release with `build/Build.ps1 -Task Release -OutputRoot artifacts\another-build` while the current portable executable is running. Output paths must remain inside the project. Audit a separate package with `python build/Audit.py artifacts/another-build`.
-
-`Core/InputRegions.cs` supplies segment/rectangle interception and a DPI-aware drawing clip. The controller enumerates visible windows on its own UI thread, excluding all drawing overlays and using the toolbar's visible content bounds. The overlay's native hit test passes InkFlow controls through to their windows. Drawing/erasing stops at the last safe sample before a protected region, releases capture and requires a fresh press for another stroke; it never bridges across a floating control. Rendering also excludes those UI regions. No polling timer, external application inspection or global mouse hook is added.
-
-Every full Release also runs `build/PackageSource.ps1`. Its source-only allowlist excludes generated directories, machine-specific reports and local agent files, and verifies the ZIP entries. It includes the solution/projects, tests, scripts, resources, design and public documentation. A clean checkout does not require local agent skills. `SHA256SUMS.txt` covers the executable and the portable, installer and source archives.
-
-`Core/ToolHints.cs` combines names, current configured shortcuts and registration conflicts. `ShortcutService.Display` formats key names for people. Both toolbar layouts refresh hover text with controller state. The embedded theme supplies rounded borderless controls and retains keyboard focus styling. `Resources/InkFlow.svg` is the vector logo source; `build/CreateIcon.ps1` generates seven ICO resolutions (16–256 px) and a PNG preview using installed Windows drawing APIs.
-
-The latest suite has **74 passing cases**. It also renders the actual toolbar content offscreen in light/dark themes to `artifacts/tests/data/toolbar-*.png`, without starting overlays, registering global shortcuts or touching the live document. These renders do not verify live mouse interaction or native window sizing.
-
-## Commands, from InkFlow
+## Build and verify
 
 ```powershell
-.\build\Build.ps1 -Task Build
 .\build\Build.ps1 -Task Test
 .\build\Build.ps1 -Task Release
 python .\build\Audit.py
+node .\build\CheckDesign.cjs
 ```
 
-Test supplies 74 checks of parsing, history, trust boundaries, persistence, geometry, rendering, partial vector erasing, layer history/visibility, Windows DPAPI sessions, toolbar layout defaults/migration/persistence, stale replacement, transactional document loading, create-only writes, source-protection reporting, finite zoom, PNG/JPEG encoding, transient/persistent file locks, shortcut hints and rounded native templates. All 74 passed in the latest permitted run. It is a console runner without a package-based test framework. Data stays in the selected output root's `tests/data` folder. It does not capture the desktop.
+Release runs the runtime suite before creating the setup executable, portable ZIP, source ZIP, and `SHA256SUMS.txt`. Warnings are errors. MSBuild supports `/p:Configuration=Release /p:Platform=x64`; it compiles the solution but does not run tests or create the installer.
 
-To compile tests and package when execution is unavailable:
+Use `-OutputRoot artifacts\another-build` to isolate a build. Audit it with `python build/Audit.py artifacts/another-build`. Outputs must remain inside the repository. `-CompileTestsOnly` explicitly creates an unverified build. File-replacement tests require normal Windows file permissions.
+
+Runtime tests cover parsing, history, import validation, atomic writes, DPAPI, layers, partial erasing, rendering, toolbar templates, shortcuts, protected input regions, visibility, and foreground notifications. Offscreen toolbar renders are saved in the test data directory; they do not verify live input or window ordering.
+
+## Installer
+
+`build/InkFlow.iss` defines the per-user installer. `BuildSetup.ps1` locates ISCC or accepts `-InnoCompiler`. Setup installs the app and configuration, adds a Start menu shortcut, offers a desktop shortcut, and registers an uninstaller. Launching the app is an unchecked finish-page option. No framework download, startup entry, service, or security-policy change is included.
+
+The application holds `Local\InkFlow.Running` for its lifetime. Setup and uninstall require it to exit, with automatic application closing disabled. A stable AppId supports in-place upgrades, including the earlier portable installation at the default location. Personal settings, recovery, and saved sessions are never installer payloads and are retained on uninstall.
+
+Test setup with a separate product identity:
 
 ```powershell
-.\build\Build.ps1 -Task Release -CompileTestsOnly
+.\build\TestSetup.ps1 -OutputRoot artifacts
 ```
 
-This emits an explicit warning and is not evidence that tests passed. Earlier Windows Application Control failures were observed; the latest test run was allowed without changing security settings. Filesystem replacement checks require normal file-operation permissions; sandbox restrictions can cause access-denied failures. No policy bypass is part of the build.
+This checks the running-app guard, installation/reinstallation, hashes, shortcuts, registration, uninstall, and preservation of unrelated files. It uses `artifacts/setup-smoke/app`, separate test shortcuts, and a separate uninstall entry. It does not update the real app or profile. Existing test installations cause a stop; review failures and use a fresh output root to rerun.
 
-The Visual Studio solution provides conventional source/test projects. Build with MSBuild `/p:Configuration=Release /p:Platform=x64`; this compiles but does not execute tests. Compiler warnings are treated as errors. `build/CreateIcon.ps1` regenerates the already-included icon using local Windows drawing APIs.
+## Core constraints
 
-## Design constraints
+- Documents use physical desktop coordinates; each overlay applies monitor DPI and annotation zoom.
+- Committed annotations are immutable. Edits replace clones; history is bounded by operation and point counts.
+- Floating InkFlow windows are excluded from input and rendering. Crossing them ends a gesture and releases capture.
+- Drawing mode uses alpha 1/255 input pixels for layered-window hit testing; exports exclude that fill.
+- Atomic writes use temporary siblings, bounded lock retries, and recovery backups. Permission errors are reported.
+- Imports validate size/count limits, IDs, coordinates, pressure, colors, tools, and fonts before changing the document.
+- Recovery stores annotation data only. Captures follow explicit commands. No continuous capture or network client is present.
 
-- One document in physical desktop coordinates; each overlay applies its monitor DPI and annotation zoom.
-- Completed annotations are treated as immutable. Selection changes replace a clone so history and renderer caches stay correct.
-- History stores changed annotations and indexes rather than whole-document snapshots; up to 120 operations, trimmed by retained point count.
-- Drawing groups are weakly cached, shared across monitor views and frozen when possible. No continuous rendering or capture loop.
-- Laser timer runs only while temporary ink exists. Optional autosave timer checks changes every 30 seconds; it never captures images.
-- User files are validated before loading and written atomically via a temporary sibling followed by replace/move.
-- `AtomicFile.Commit` shares replacement logic between JSON and image writes, retries only sharing/lock/1175 errors (six waits, at most 1.575 seconds), and keeps a unique backup until replacement succeeds. Exceptional recovery/cleanup failures report the preserved backup path; permissions are not relaxed.
-- Drawing mode renders a black fill at alpha 1/255 so Windows layered-window hit testing receives input. Click-through relies on the independent window style; normal mode is fully transparent. This fill is excluded from document/image export rendering.
-- Version 2 sessions retain named layer metadata. Version 1 JSON without layers receives a default visible layer. Protected files add a versioned header and Windows DPAPI bytes around validated JSON.
-- Partial erasing uses WPF `GetEraseResult` to produce editable vector fragments and commits the gesture as one history operation. Layer order, visibility, rename and deletion also participate in history.
-- The optional first-install script is packaged separately and supports `-WhatIf`. It does not run as part of Build/Release. No app startup or OS-policy changes are made.
-- Undo, redo, clear and zoom cancel unfinished input transactions before changing the document/view. Replacing a removed selection returns false instead of leaving a phantom selected item. Document loading snapshots and validates before mutating live state.
-- Loading a session reports source protection from the same stream; the controller retains that status for all save paths. Generated quick saves use create-only writes; ordinary user-selected saves can replace an existing destination.
-- Never add network behavior or an automatic updater without explicit user instruction.
+## Release checks
 
-`MainToolbarWindow.Dock.cs` holds the compact native Pocket Dock view and its contextual menus. `MainToolbarWindow.cs` retains the Classic view and common window lifecycle. Both share one controller and the same tools, shortcuts and document. `ToolbarLayout` is validated as `PocketDock` or `Classic`; missing legacy values migrate to Pocket Dock. Both views use the same local theme and scaling/position preferences. Selected icons use `AccentTextBrush` to remain legible in the light theme and expose selected status to accessibility tools.
+Run runtime tests, the release audit, and isolated setup tests. Review the Git diff and source ZIP for generated files, credentials, and private paths. Build outputs, annotation data, settings, signing keys, and local reports stay out of Git.
 
-## Release gate
-
-Run the runtime suite and manually check click-through, Escape fallback, toolbar switching, foreground-app changes, tray cleanup, rendering, session save/open, modal/export transitions, monitor hotplug and mixed-DPI hardware before calling a build fully verified. Build success and static audit success do not establish those properties. Keep machine-specific reports and generated test data outside the published source.
+Manually check drawing, Escape, tool switching, hints, eye/bin/undo, save/open/export, tray cleanup, foreground changes, and settings. Verify stylus input, mixed-DPI monitors, monitor hotplug, and extended use on suitable hardware. Report coverage gaps. Production signing needs a publisher certificate; checksums do not replace a signature.
